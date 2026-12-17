@@ -1,0 +1,718 @@
+/* =========================================================
+   style.css: 포트폴리오의 모든 디자인
+
+   읽는 순서
+   1. 변수(:root, 다크 모드)   색·글꼴·간격을 한 곳에서 정한다
+   2. 기본값                    모든 요소에 공통으로 적용
+   3. 공통 부품                 버튼, 섹션 제목
+   4. 영역별                    header → hero → about → skills
+                                → projects → contact → footer
+   5. 반응형                    768px(태블릿), 1024px(데스크톱)
+
+   모바일 퍼스트: 아래 규칙은 기본적으로 "휴대폰 화면"용이다.
+   화면이 넓어질 때만 맨 아래 @media 안의 규칙이 덧씌워진다.
+   ========================================================= */
+
+
+/* ---------- 1. 변수 ---------- */
+
+/* :root = 문서 전체. 여기 정한 값을 var(--이름)으로 어디서든 꺼내 쓴다.
+   색을 바꾸고 싶으면 이곳 한 줄만 고치면 사이트 전체가 바뀐다. */
+:root {
+  /* 색 */
+  --color-bg: #f2f2f2;        /* 페이지 바탕: 완전한 흰색 대신 옅은 회색 */
+  --color-bg-soft: #e6e6e6;   /* 바탕보다 한 단계 진한 회색 (스크롤 후 헤더, 푸터, 태그) */
+  --color-text: #111111;      /* 거의 검정: 글자를 또렷하게 */
+  --color-text-muted: #4b5563;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-border: #d4d4d4;   /* 회색 바탕에서도 보이도록 조금 진하게 */
+  --color-card: #ffffff;
+  --color-line: #111111;      /* 굵은 테두리·그림자 색. 볼드한 느낌의 핵심 */
+  --color-error: #dc2626;
+  --color-success: #16a34a;
+  /* 흐린 그림자 대신 번지지 않는 단색 그림자: 오른쪽 아래로 밀어 둔 검은 판 */
+  --shadow-bold: 6px 6px 0 var(--color-line);
+  --shadow-bold-sm: 4px 4px 0 var(--color-line);
+  --border-bold: 2px solid var(--color-line);
+
+  /* 글꼴 */
+  /* 본문: 획이 반듯한 한글 글꼴. 못 받으면 뒤의 시스템 글꼴로 대신한다 */
+  --font-base: "IBM Plex Sans KR", system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 제목·버튼: 각진 기하학 모양의 영문 글꼴. 한글이 섞이면 그 글자만 본문 글꼴로 나온다 */
+  --font-display: "Space Grotesk", var(--font-base);
+  --font-size-base: 1rem;      /* 16px */
+  --font-size-h1: 2.6rem;
+  --font-size-h2: 1.8rem;
+
+  /* 간격 */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 2rem;
+  --space-xl: 4rem;
+
+  /* 기타 */
+  --header-height: 64px;
+  --radius: 0;          /* 카드·폼·입력칸·버튼 모서리. 0이면 직각 */
+  --max-width: 1100px;
+  --transition: 0.2s ease;
+}
+
+/* 다크 모드: html에 data-theme="dark"가 붙으면 같은 이름의 변수 값이 바뀐다.
+   요소마다 다크 색을 따로 쓰지 않아도, 변수만 바꾸면 전체가 어두워진다.
+   (붙이고 떼는 일은 4단계에서 JS가 한다) */
+[data-theme="dark"] {
+  --color-bg: #111827;
+  --color-bg-soft: #1f2937;
+  --color-text: #f3f4f6;
+  --color-text-muted: #9ca3af;
+  --color-primary: #60a5fa;
+  --color-primary-hover: #93c5fd;
+  --color-border: #374151;
+  --color-card: #1f2937;
+  --color-line: #e5e7eb;      /* 어두운 바탕에서는 밝은 선이 굵은 테두리 역할 */
+}
+
+
+/* ---------- 2. 기본값 ---------- */
+
+/* box-sizing: border-box = width에 padding과 테두리까지 포함해서 계산.
+   이렇게 해야 "너비 100%"가 화면 밖으로 삐져나가지 않는다. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-base);
+  font-size: var(--font-size-base);
+  word-break: keep-all;   /* 한글이 단어 중간에서 줄바꿈되지 않게 ("서버에/서" 방지) */
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  transition: background-color var(--transition), color var(--transition);
+}
+
+img {
+  max-width: 100%;   /* 이미지가 부모보다 커지지 않게 */
+  height: auto;
+  display: block;
+}
+
+a {
+  color: var(--color-primary);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 섹션 스냅: 스크롤을 멈추면 가장 가까운 섹션의 시작에 딱 맞춰 선다.
+   mandatory = 섹션 사이 어중간한 위치에 멈추지 않는다.
+   섹션이 화면보다 길면(카드가 많을 때, 모바일 폼) 그 안에서는 자유롭게 스크롤된다. */
+html {
+  scroll-snap-type: y mandatory;
+}
+
+/* 고정 헤더에 가려지지 않도록, 앵커 이동·스냅 때 헤더 높이만큼 위를 비운다 */
+section {
+  scroll-margin-top: var(--header-height);
+}
+
+main > section {
+  scroll-snap-align: start;
+}
+
+/* 푸터는 짧아서 화면 아래쪽 끝에 맞춘다 */
+.site-footer {
+  scroll-snap-align: end;
+}
+
+
+/* ---------- 3. 공통 부품 ---------- */
+
+/* 각 섹션: 가운데 정렬 + 최대 너비 제한 + 위아래 여백 */
+/* 섹션 하나가 최소 화면 한 장 높이(100vh)를 채우고, 내용은 세로 가운데에 놓는다.
+   고정 헤더 높이만큼은 빼야 섹션이 화면에 딱 맞는다.
+   min-height라서 내용이 한 화면보다 많으면(카드가 많을 때 등) 그만큼 길어진다. */
+main > section {
+  max-width: var(--max-width);
+  min-height: calc(100vh - var(--header-height));
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* 제목·로고·버튼·태그는 제목용 글꼴로 */
+h1, h2, h3,
+.logo,
+.nav-menu a,
+.btn,
+.skill-btn,
+.form-field label {
+  font-family: var(--font-display);
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 var(--space-lg);
+  text-align: center;
+}
+
+/* 제목 아래 두꺼운 막대: 글자 대신 모양으로 "여기가 제목"이라고 강조한다 */
+h2::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 6px;
+  margin: var(--space-sm) auto 0;
+  background-color: var(--color-primary);
+}
+
+/* 버튼: a 태그와 button 태그가 같은 모양이 되도록 */
+.btn {
+  display: inline-block;
+  padding: var(--space-sm) var(--space-lg);
+  border: var(--border-bold);
+  border-radius: var(--radius);
+  font-size: inherit;
+  font-weight: 700;
+  box-shadow: var(--shadow-bold-sm);
+  text-decoration: none;
+  cursor: pointer;
+  /* transition: 아래 :hover로 색이 바뀔 때 0.2초에 걸쳐 부드럽게 바뀐다 */
+  transition: background-color var(--transition), color var(--transition), border-color var(--transition);
+}
+
+.btn-primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.btn-outline {
+  background-color: var(--color-card);
+  color: var(--color-text);
+}
+
+.btn-outline:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+
+/* ---------- 4-1. header ---------- */
+
+/* Flexbox: 자식들을 한 줄(가로)로 늘어놓는 도구.
+   justify-content: space-between → 로고는 왼쪽 끝, 나머지는 오른쪽으로 밀린다.
+   align-items: center → 높이가 달라도 세로 가운데에 맞춘다. */
+.site-header {
+  position: sticky;   /* 스크롤해도 화면 위에 붙어 있다 */
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  height: var(--header-height);
+  padding: 0 var(--space-md);
+  background-color: var(--color-bg);
+  border-bottom: var(--border-bold);
+  transition: background-color var(--transition);
+}
+
+/* JS가 60px 넘게 스크롤했을 때 scrolled 클래스를 붙인다 → 배경색이 한 단계 진해진다 */
+.site-header.scrolled {
+  background-color: var(--color-bg-soft);
+}
+
+.logo {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+  text-decoration: none;
+  margin-right: auto;   /* 로고 오른쪽 공간을 모두 차지해서 나머지를 오른쪽 끝으로 민다 */
+}
+
+/* 모바일: 메뉴는 숨긴다. 햄버거 버튼을 누르면 열리게 하는 것은 4단계 */
+.site-nav {
+  display: none;
+}
+
+.nav-menu a {
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 700;
+  transition: color var(--transition);
+}
+
+.nav-menu a:hover {
+  color: var(--color-primary);
+}
+
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  border: var(--border-bold);
+  border-radius: var(--radius);
+  background-color: var(--color-card);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+
+.theme-toggle:hover {
+  border-color: var(--color-primary);
+}
+
+/* 햄버거 버튼: span 세 개를 가로줄 세 개로 보이게 쌓는다 */
+.hamburger {
+  display: flex;
+  flex-direction: column;   /* 세로로 쌓기 */
+  justify-content: center;
+  gap: 5px;
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hamburger span {
+  display: block;
+  height: 3px;
+  border-radius: 2px;
+  background-color: var(--color-text);
+  transition: transform var(--transition), opacity var(--transition);
+}
+
+/* 메뉴가 열리면(active) 가로줄 세 개가 X 모양으로 바뀐다.
+   위 줄은 아래로 8px(줄 3px + 간격 5px) 내려와 45도, 가운데 줄은 사라지고, 아래 줄은 위로 올라가 -45도 */
+.hamburger.active span:nth-child(1) {
+  transform: translateY(8px) rotate(45deg);
+}
+
+.hamburger.active span:nth-child(2) {
+  opacity: 0;
+}
+
+.hamburger.active span:nth-child(3) {
+  transform: translateY(-8px) rotate(-45deg);
+}
+
+/* 모바일(767px 이하)에서만: 햄버거를 누르면(active) 헤더 바로 아래로 메뉴가 펼쳐진다 */
+@media (max-width: 767px) {
+  .site-nav.active {
+    display: block;
+    position: absolute;   /* 기준은 position이 정해진 가장 가까운 조상 = sticky 헤더 */
+    top: var(--header-height);
+    left: 0;
+    right: 0;
+    background-color: var(--color-bg);
+    border-bottom: var(--border-bold);
+  }
+
+  .site-nav.active .nav-menu a {
+    display: block;
+    padding: var(--space-md);
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+
+/* ---------- 4-2. hero ---------- */
+
+main > .hero {
+  align-items: center;   /* 높이·세로 가운데는 위의 main > section 규칙을 그대로 쓴다 */
+  text-align: center;
+}
+
+.hero h1 {
+  font-size: var(--font-size-h1);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0 0 var(--space-md);
+}
+
+.hero-name {
+  color: var(--color-primary);
+}
+
+.hero-text {
+  font-size: 1.15rem;
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-lg);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;   /* 좁으면 버튼이 다음 줄로 내려간다 */
+  justify-content: center;
+  gap: var(--space-md);
+}
+
+
+/* ---------- 4-3. about ---------- */
+
+/* 소개 글: 너무 길게 퍼지지 않도록 폭을 줄이고 가운데 정렬 */
+.about-text {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.about-text p {
+  margin: 0 0 var(--space-md);
+}
+
+
+/* ---------- 4-4. skills ---------- */
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-sm);
+}
+
+/* 기술 버튼: 누르면(active) 파랗게 채워지고 아래에 정의가 나온다 */
+.skill-btn {
+  padding: var(--space-xs) var(--space-md);
+  border: var(--border-bold);
+  border-radius: var(--radius);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  font-size: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+
+.skill-btn:hover {
+  color: var(--color-primary);
+}
+
+.skill-btn.active {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+/* 정의 칸: 카드와 같은 굵은 테두리 + 단색 그림자 */
+.skill-detail {
+  width: 100%;
+  max-width: 640px;
+  margin: var(--space-lg) auto 0;
+  padding: var(--space-lg);
+  border: var(--border-bold);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bold);
+}
+
+.skill-detail h3 {
+  margin: 0 0 var(--space-sm);
+}
+
+.skill-detail p {
+  margin: 0 0 var(--space-md);
+}
+
+
+/* ---------- 4-5. projects ---------- */
+
+.projects-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.projects-status p {
+  margin: 0;
+}
+
+.status-detail {
+  font-size: 0.9rem;
+}
+
+/* 로딩 스피너: 테두리 한쪽만 색을 다르게 한 원을 계속 돌린다 */
+.spinner {
+  width: 36px;
+  height: 36px;
+  border: 4px solid var(--color-border);
+  border-top-color: var(--color-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Grid: 행과 열이 있는 바둑판 배치.
+   repeat(auto-fit, minmax(260px, 1fr))
+   → "칸 하나는 최소 260px, 남는 공간은 똑같이 나눠 갖는다.
+      한 줄에 몇 칸이 들어갈지는 화면 폭을 보고 브라우저가 정한다."
+   그래서 미디어 쿼리 없이도 휴대폰 1열, 태블릿 2열, 데스크톱 3열이 된다. */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-auto-rows: 1fr;   /* 모든 줄의 높이를 가장 높은 카드에 맞춰 같게 → 카드 크기가 모두 같아진다 */
+  gap: var(--space-lg);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-lg);
+  border: var(--border-bold);
+  border-radius: var(--radius);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-bold);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+/* hover: 카드가 움직이지 않고 테두리와 단색 그림자의 색만 파랗게 바뀐다 */
+.project-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: 6px 6px 0 var(--color-primary);
+}
+
+/* 어느 카드든 "언어 · ★"와 "저장소 보기"가 같은 자리에 오게 한다.
+   제목은 자르지 않고 다 보여 주고(길면 여러 줄), 설명은 두 줄까지만 보이고 넘치면 말줄임표(…)로 자른다.
+   카드 높이는 grid-auto-rows: 1fr로 모두 같게 맞추고, 언어 줄은 margin-top: auto로 카드 아래쪽에 붙인다. */
+.project-card h3 {
+  margin: 0 0 var(--space-sm);
+  font-weight: 700;
+  overflow-wrap: anywhere;   /* 띄어쓰기 없는 긴 저장소 이름도 칸 안에서 줄바꿈 */
+}
+
+.project-card p {
+  margin: 0 0 var(--space-sm);
+}
+
+/* 남는 공간을 위에 두어 언어 줄과 링크를 카드 아래쪽에 붙인다.
+   .project-meta만 쓰면 바로 위 .project-card p 규칙(더 구체적)의 margin에 덮이므로 둘을 함께 적는다 */
+.project-card .project-meta {
+  margin-top: auto;
+}
+
+.project-desc {
+  display: -webkit-box;        /* 여러 줄 말줄임표를 쓰기 위한 표시 방식 */
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;       /* 두 줄까지만 보이고 나머지는 … */
+  line-clamp: 2;
+  overflow: hidden;
+  height: calc(1.6em * 2);     /* 설명이 한 줄이어도 두 줄 높이를 차지 → 아래 줄 위치가 고정된다 */
+  overflow-wrap: anywhere;     /* 띄어쓰기 없는 긴 글자도 칸 안에서 자른다 */
+}
+
+.project-meta {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* ---------- 4-6. contact ---------- */
+
+.contact-form {
+  width: 100%;        /* 섹션이 flex라서 margin: auto만 있으면 내용 폭만큼 줄어든다. 폭을 꽉 채운 뒤 */
+  max-width: 560px;   /* 최대 560px까지만 넓어진다 */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.form-field label {
+  font-weight: 700;
+}
+
+.form-field input,
+.form-field textarea {
+  padding: var(--space-sm) var(--space-md);
+  border: var(--border-bold);
+  border-radius: var(--radius);
+  background-color: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.form-field textarea {
+  resize: vertical;   /* 너비는 고정, 높이만 끌어서 조절 */
+  min-height: 120px;
+}
+
+.form-field input:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-bold-sm);   /* 지금 입력 중인 칸이 한눈에 보이게 */
+}
+
+/* JS가 검사에 실패한 칸에 invalid 클래스를 붙이면 테두리가 빨개진다 */
+.form-field input.invalid,
+.form-field textarea.invalid {
+  border-color: var(--color-error);
+}
+
+.error-message {
+  min-height: 1.2em;   /* 에러 문구가 생겨도 아래 칸이 덜컥 밀리지 않게 자리를 미리 잡는다 */
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.9rem;
+}
+
+.form-success {
+  margin: 0;
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+
+/* ---------- 4-7. footer ---------- */
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-md);
+  border-top: var(--border-bold);
+  background-color: var(--color-bg-soft);
+  color: var(--color-text-muted);
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+.social-links {
+  display: flex;
+  gap: var(--space-md);
+}
+
+
+/* ---------- 4-8. 맨 위로 버튼 ---------- */
+
+/* position: fixed = 스크롤과 상관없이 화면 오른쪽 아래에 고정.
+   처음에는 안 보이게 해 두고, 4단계에서 JS가 보이게 한다. */
+.scroll-top {
+  position: fixed;
+  right: var(--space-md);
+  /* --footer-lift: 푸터가 보이는 만큼(JS가 계산) 위로 올라가서 푸터 링크를 가리지 않는다 */
+  bottom: calc(var(--space-md) + var(--footer-lift, 0px));
+  width: 44px;
+  height: 44px;
+  border: var(--border-bold);
+  border-radius: var(--radius);
+  background-color: var(--color-primary);
+  color: #ffffff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  box-shadow: var(--shadow-bold-sm);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--transition), visibility var(--transition);
+}
+
+/* JS가 300px 넘게 스크롤했을 때 show 클래스를 붙인다 → 버튼이 나타난다 */
+.scroll-top.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+
+/* ---------- 4-9. 스크롤 애니메이션 ---------- */
+
+/* reveal이 붙은 섹션의 내용물: 처음엔 투명하다.
+   화면에 20% 들어오면 JS가 revealed를 붙인다 → 0.4초에 걸쳐 나타난다(움직임 없이 흐려졌다 선명해지기만).
+   섹션 자체가 아니라 안쪽 내용(> *)에 적용해서 섹션 위치는 그대로 둔다. */
+.reveal > * {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.reveal.revealed > * {
+  opacity: 1;
+}
+
+
+/* ---------- 5. 반응형 ---------- */
+
+/* 태블릿(768px 이상): 햄버거를 숨기고 메뉴를 가로로 펼친다.
+   About은 사진 왼쪽, 글 오른쪽으로 바꾼다. */
+@media (min-width: 768px) {
+  :root {
+    --font-size-h1: 3.6rem;
+    --font-size-h2: 2.2rem;
+  }
+
+  .site-header {
+    padding: 0 var(--space-lg);
+  }
+
+  .site-nav {
+    display: block;
+  }
+
+  .nav-menu {
+    display: flex;   /* 메뉴 항목을 가로로 */
+    gap: var(--space-lg);
+  }
+
+  .hamburger {
+    display: none;
+  }
+
+  .site-footer {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: var(--space-lg);
+  }
+}
+
+/* 데스크톱(1024px 이상): 글자와 여백을 한 번 더 키운다 */
+@media (min-width: 1024px) {
+  :root {
+    --font-size-h1: 4.5rem;
+    --font-size-h2: 2.6rem;
+  }
+
+  .contact-form {
+    padding: var(--space-lg);
+    border: var(--border-bold);
+    border-radius: var(--radius);
+    background-color: var(--color-card);
+    box-shadow: var(--shadow-bold);
+  }
+}
