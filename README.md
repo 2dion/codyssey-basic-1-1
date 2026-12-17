@@ -9,7 +9,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 배포 URL | https://2dion.github.io/codyssey-basic-1-1/ |
+| 배포 URL | https://2dion.github.io/daejeon-codyssey-ai-all-in-one-1st/basic/1-1/ |
 | 섹션 | Header(로고·메뉴·다크 모드) · Hero · About · Skills(누르면 정의) · Projects · Contact · Footer |
 | 사용 기술 | HTML5 시맨틱 태그, CSS(변수·Flexbox·Grid·미디어 쿼리), JavaScript ES6+(fetch·async/await, 배열 메서드) |
 | 외부 라이브러리 | 없음 (React·jQuery·Bootstrap·Tailwind 등 사용하지 않음) |
@@ -41,7 +41,7 @@ basic/1-1/
 
 미션을 시작하기 전에 궁금한 점을 질문으로 적고, 공식 문서를 근거로 답을 정리했다. 웹 동작 흐름, API, 반응형, 다크 모드, 스크롤 애니메이션, 폼 검증, fork, localStorage, 시맨틱 태그, Flexbox와 Grid, querySelector, JS 문법과 Promise, 상태까지 13개 주제다.
 
-**[미션 1-1 사전 질문과 답변 보기 (QNA.html)](https://2dion.github.io/codyssey-basic-1-1/QNA.html)**  
+**[미션 1-1 사전 질문과 답변 보기 (QNA.html)](https://2dion.github.io/daejeon-codyssey-ai-all-in-one-1st/basic/1-1/QNA.html)**  
 미션 원문(간추림) 아래에 용어와 질문·답변을 붙인 문서다. 파란 글자가 내가 덧붙인 부분이다. ([파일 보기](QNA.html))
 
 ## 3. 기능 요구 사항 대응표
@@ -74,7 +74,7 @@ basic/1-1/
 
 ## 4. 이벤트 → 상태 → 렌더링
 
-**화면을 바꾸는 기능은 모두 같은 모양이다.** 이벤트가 생기면 상태 변수만 바꾸고, render 함수가 그 상태를 보고 화면을 그린다. 미션은 3개 이상을 요구하며 여기서는 5개다. 상태의 뜻과 React와의 차이는 [사전 질문과 답변](https://2dion.github.io/codyssey-basic-1-1/QNA.html)에 정리했다.
+**화면을 바꾸는 기능은 모두 같은 모양이다.** 이벤트가 생기면 상태 변수만 바꾸고, render 함수가 그 상태를 보고 화면을 그린다. 미션은 3개 이상을 요구하며 여기서는 5개다. 상태의 뜻과 React와의 차이는 [사전 질문과 답변](https://2dion.github.io/daejeon-codyssey-ai-all-in-one-1st/basic/1-1/QNA.html)에 정리했다.
 
 | 이벤트 | 상태 | 렌더링 |
 | --- | --- | --- |
